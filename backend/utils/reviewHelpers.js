@@ -3,10 +3,8 @@ import Review from "../models/reviewModel.js";
 import Order from "../models/orderModel.js";
 import Products from "../models/productModel.js";
 
-// aggregate() does not turn strings into ObjectIds the way find() does, so we do it
 const toObjectId = (id) => new mongoose.Types.ObjectId(String(id));
 
-// average and count always come from the real reviews, rounded to 1 decimal
 export const recalculateProductRating = async (productId) => {
     const [stats] = await Review.aggregate([
         { $match: { product: toObjectId(productId) } },
@@ -22,7 +20,6 @@ export const recalculateProductRating = async (productId) => {
     );
 };
 
-// { 5: 3, 4: 1, 3: 0, 2: 0, 1: 0 }, ready for the bars on the product page
 export const getRatingBreakdown = async (productId) => {
     const grouped = await Review.aggregate([
         { $match: { product: toObjectId(productId) } },
@@ -37,7 +34,6 @@ export const getRatingBreakdown = async (productId) => {
     return breakdown;
 };
 
-// verified buyer = has at least one delivered order containing this product
 export const hasPurchasedProduct = async (userId, productId) => {
     const order = await Order.exists({
         user: userId,

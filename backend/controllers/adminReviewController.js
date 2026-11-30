@@ -17,12 +17,10 @@ export const getAdminReviews = async (req, res, next) => {
         const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
 
         const match = {};
-        // aggregate() does not convert strings for us, so rating becomes a real number
         if (rating) match.rating = Number(rating);
 
         const pipeline = [
             { $match: match },
-            // join the reviewer and the product, like a SQL JOIN
             {
                 $lookup: {
                     from: User.collection.name,
@@ -62,7 +60,6 @@ export const getAdminReviews = async (req, res, next) => {
         pipeline.push(
             { $sort: SORT_OPTIONS[sort] || SORT_OPTIONS.newest },
             {
-                // one pass gives both the page of results and the total count
                 $facet: {
                     items: [
                         { $skip: (page - 1) * limit },
@@ -93,7 +90,6 @@ export const getAdminReviews = async (req, res, next) => {
 
         const total = result.total[0]?.count || 0;
 
-        // { 5: 3, 4: 1, 3: 0, ... } for the filter tabs
         const ratingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
         ratingGroups.forEach(({ _id, count }) => {
             ratingCounts[_id] = count;

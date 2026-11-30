@@ -15,17 +15,27 @@ import adminRoutes from "./routes/adminRoutes.js"
 import reviewRoutes from "./routes/reviewRoutes.js"
 import helmet from 'helmet'
 import { apiLimiter } from './middleware/rateLimiters.js'
+import whatsappRoutes from "./routes/whatsappRoutes.js";
+import twilioRoutes from "./routes/twilioRoutes.js";
 
 const app = express()
+app.set("trust proxy", "loopback");
 
-// behind a proxy (Render, Railway, Nginx) the real client IP comes from the proxy header
+
 if (process.env.NODE_ENV === "production") {
     app.set("trust proxy", 1)
 }
 
 app.use(helmet())
 
-app.use(express.json({ limit: "10kb" }))
+app.use(express.json({
+    limit: "10kb",
+    verify: (req, res, buf) => {
+        if (req.originalUrl.split("?")[0] === "/api/whatsapp/webhook") {
+            req.rawBody = buf;
+        }
+    }
+}));
 
 app.use(cookieParser())
 
@@ -52,6 +62,8 @@ app.use("/api/wishlist", wishlistRoutes)
 app.use("/api/payments", paymentRoutes)
 app.use("/api/admin", adminRoutes)
 app.use("/api", reviewRoutes)
+app.use("/api/whatsapp", whatsappRoutes);
+app.use("/api/twilio", twilioRoutes);
 
 app.use(notFoundMiddleware)
 app.use(errorMiddleware)

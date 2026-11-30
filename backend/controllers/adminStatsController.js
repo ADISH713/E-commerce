@@ -5,14 +5,12 @@ import MESSAGES from "../constants/messages.js";
 import { ORDER_TRANSITIONS } from "../utils/orderStatus.js";
 
 const TIMEZONE = "Asia/Kolkata";
-const IST_OFFSET_MS = 330 * 60 * 1000; // India has no daylight saving
+const IST_OFFSET_MS = 330 * 60 * 1000; 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LOW_STOCK_LIMIT = 5;
 
-// revenue = money actually received for orders that were not cancelled
 const REVENUE_MATCH = { paymentStatus: "paid", orderStatus: { $ne: "cancelled" } };
 
-// today's calendar date in India
 const todayInIndia = () => {
     const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: TIMEZONE,
@@ -26,7 +24,7 @@ const todayInIndia = () => {
 };
 
 const { year, month, day } = todayInIndia();
-// calendar dates are stored as UTC midnight milliseconds, which keeps date maths simple
+
 const todayMs = Date.UTC(year, month - 1, day);
 
 const dayKey = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -34,7 +32,6 @@ const dayKey = (ms) => new Date(ms).toISOString().slice(0, 10);
 const shortDate = (ms) =>
     new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-// midnight in India, as a real point in time (what the database compares against)
 const toRealInstant = (calendarMs) => new Date(calendarMs - IST_OFFSET_MS);
 
 const revenueBy = (format, fromMs) =>
@@ -111,7 +108,6 @@ export const getDashboardStats = async (req, res, next) => {
                 { $group: { _id: null, total: { $sum: "$totalAmount" } } }
             ]),
 
-            // last 56 days is enough for both the daily and the weekly charts
             revenueBy("%Y-%m-%d", todayMs - 55 * DAY_MS),
             revenueBy("%Y-%m", Date.UTC(year, month - 1 - 11, 1)),
 

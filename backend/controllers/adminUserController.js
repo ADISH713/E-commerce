@@ -2,7 +2,6 @@ import User from "../models/userModel.js";
 import AppError from "../utils/AppError.js";
 import MESSAGES from "../constants/messages.js";
 
-// only these fields ever leave the server
 const USER_FIELDS = "name email role isBlocked isActive isVerified createdAt";
 
 export const getAdminUsers = async (req, res, next) => {
@@ -67,7 +66,6 @@ export const updateUserBlockStatus = async (req, res, next) => {
             }
         }
 
-        // blocking also deletes the saved refresh token, ending their session for good
         const update = isBlocked
             ? { isBlocked: true, $unset: { refreshToken: 1 } }
             : { isBlocked: false };

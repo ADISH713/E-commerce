@@ -14,7 +14,6 @@ import About from '../pages/About';
 import NotFound from '../pages/NotFound';
 
 import AdminProtectedRoute from './AdminProtectedRoute';
-import ProtectedRoute from './ProtectedRoute';
 import UserProtectedRoute from './UserProtectedRoute';
 
 import AdminLayout from '../admin/AdminLayout';

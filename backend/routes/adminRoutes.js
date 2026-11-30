@@ -14,13 +14,14 @@ import { adminOrderListValidator, orderIdValidator, orderStatusValidator } from 
 import { getDashboardStats } from "../controllers/adminStatsController.js";
 import { getAdminReviews } from "../controllers/adminReviewController.js";
 import { adminReviewListValidator } from "../validators/adminReviewValidator.js";
-
+import { getAssistantResponse } from "../controllers/adminAssistantController.js";
 
 const router = express.Router();
 
 
 router.use(protect, adminOnly);
 
+router.post("/assistant", getAssistantResponse);
 router.get("/products", adminProductListValidator, validateRequest, getAdminProducts);
 router.patch("/products/:id/restore", productIdValidator, validateRequest, restoreProduct);
 router.delete("/products/:id/permanent", productIdValidator, validateRequest, permanentDeleteProduct);

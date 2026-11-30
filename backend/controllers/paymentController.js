@@ -11,7 +11,6 @@ export const createRazorpayOrder = async (req, res, next) => {
 
         const { orderItems, totalAmount } = await buildOrderFromCart(req.user._id);
 
-        // Razorpay works in paise (1 rupee = 100 paise), must be an integer
         const razorpayOrder = await razorpay.orders.create({
             amount: Math.round(totalAmount * 100),
             currency: "INR",

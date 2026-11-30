@@ -48,7 +48,6 @@ export const getProductReviews = async (req, res, next) => {
     }
 };
 
-// tells the product page whether to show the form, and the user's own review if any
 export const getMyReviewStatus = async (req, res, next) => {
     try {
         const { productId } = req.params;
@@ -87,7 +86,7 @@ export const createReview = async (req, res, next) => {
                 comment
             });
         } catch (error) {
-            // the unique index fired: this user already reviewed this product
+
             if (error.code === 11000) {
                 throw new AppError(MESSAGES.REVIEW.ALREADY_REVIEWED, 409);
             }
@@ -113,7 +112,6 @@ export const updateReview = async (req, res, next) => {
         if (req.body.rating !== undefined) changes.rating = req.body.rating;
         if (req.body.comment !== undefined) changes.comment = req.body.comment;
 
-        // the user filter means you can only edit your own review
         const review = await Review.findOneAndUpdate(
             { _id: req.params.id, user: req.user._id },
             changes,
@@ -138,7 +136,6 @@ export const deleteReview = async (req, res, next) => {
     try {
         const filter = { _id: req.params.id };
 
-        // customers can delete only their own review; admins can delete any
         if (req.user.role !== "admin") filter.user = req.user._id;
 
         const review = await Review.findOneAndDelete(filter);

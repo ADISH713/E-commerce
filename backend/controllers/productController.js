@@ -7,7 +7,6 @@ const PRODUCT_FIELDS = [
     "brand", "images", "stock", "specs", "grade"
 ];
 
-// only these fields can be written by the admin; everything else is ignored
 const pickProductFields = (body) =>
     Object.fromEntries(
         PRODUCT_FIELDS
@@ -87,7 +86,7 @@ export const getProductByID = async (req, res, next) => {
 
 export const createProduct = async (req, res, next) => {
     try {
-        // const product = await Products.create(req.body);
+        
         const product = await Products.create(pickProductFields(req.body));
 
 

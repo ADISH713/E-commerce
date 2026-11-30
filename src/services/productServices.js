@@ -21,7 +21,6 @@ export const getCategories = async () => {
     return data.data;
 };
 
-// admin: status = "active" | "trash" | "all", plus page, limit, category, search, sort
 export const getAdminProducts = async (params) => {
     const { data } = await api.get('/admin/products', { params });
     const { products, ...rest } = data.data;

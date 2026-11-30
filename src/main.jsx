@@ -11,7 +11,6 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // a 4xx answer (not found, validation, rate limit) will not change if we ask again
       retry: (failureCount, error) => {
         const status = error?.response?.status;
         if (status && status >= 400 && status < 500) return false;

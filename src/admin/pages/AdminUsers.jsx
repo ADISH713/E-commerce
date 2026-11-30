@@ -27,7 +27,6 @@ function AdminUsers() {
     const [searchInput, setSearchInput] = useState(urlSearch);
     const [busyId, setBusyId] = useState(null);
 
-    // change several URL params at once; null removes a param
     const updateParams = (changes) => {
         setSearchParams((prev) => {
             const params = new URLSearchParams(prev);
@@ -39,7 +38,6 @@ function AdminUsers() {
         });
     };
 
-    // wait 400ms after typing, then put the search in the URL
     useEffect(() => {
         const timer = setTimeout(() => {
             if (searchInput.trim() === urlSearch) return;
@@ -71,7 +69,6 @@ function AdminUsers() {
     const users = data?.users ?? [];
     const totalPages = data?.pages ?? 1;
 
-    // if the last user on the last page leaves this filter, step back one page
     useEffect(() => {
         if (data && data.pages > 0 && page > data.pages) {
             setSearchParams((prev) => {

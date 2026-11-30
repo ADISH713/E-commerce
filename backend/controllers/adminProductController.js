@@ -76,14 +76,14 @@ export const restoreProduct = async (req, res, next) => {
 
 export const permanentDeleteProduct = async (req, res, next) => {
     try {
-        // only products already in the trash can be removed for good
+
         const product = await Products.findOneAndDelete({
             _id: req.params.id,
             isActive: false
         });
         if (!product) throw new AppError(MESSAGES.PRODUCT.TRASH_NOT_FOUND, 404);
 
-        // remove dangling references; old orders keep their own copy of name/price/image
+
         await Promise.all([
             Cart.updateMany({}, { $pull: { items: { product: product._id } } }),
             Wishlist.updateMany({}, { $pull: { products: product._id } })

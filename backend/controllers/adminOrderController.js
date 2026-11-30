@@ -17,7 +17,6 @@ const SORT_OPTIONS = {
     lowest: { totalAmount: 1 }
 };
 
-// send the allowed next statuses with every order, so the UI never has to guess
 const withNextStatuses = (order) => ({
     ...order.toObject(),
     allowedNextStatuses: getAllowedNextStatuses(order)
@@ -58,7 +57,6 @@ export const getAdminOrders = async (req, res, next) => {
             Order.aggregate([{ $group: { _id: "$orderStatus", count: { $sum: 1 } } }])
         ]);
 
-        // { pending: 3, processing: 0, ... } with zeros for statuses that have no orders
         const statusCounts = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0]));
         grouped.forEach(({ _id, count }) => {
             statusCounts[_id] = count;
@@ -114,12 +112,10 @@ export const updateAdminOrderStatus = async (req, res, next) => {
 
         const update = { orderStatus: status };
 
-        // cash is collected on delivery
         if (status === "delivered" && order.paymentMethod === "cod") {
             update.paymentStatus = "paid";
         }
 
-        // only change the order if it is STILL in the state we just validated
         const updated = await Order.findOneAndUpdate(
             { _id: order._id, orderStatus: order.orderStatus },
             update,

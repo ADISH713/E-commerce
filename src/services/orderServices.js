@@ -2,7 +2,6 @@ import api from "./api";
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-// admin orders have a populated user object, customer orders only have the id
 const mapOrder = (order) => {
     const customer = order.user && typeof order.user === "object" ? order.user : null;
 
@@ -34,7 +33,6 @@ export const getMyOrders = async () => {
     return data.data.map(mapOrder);
 };
 
-// params: page, limit, status, paymentStatus, search, sort
 export const getAdminOrders = async (params) => {
     const { data } = await api.get("/admin/orders", { params });
     const { orders, ...rest } = data.data;
@@ -48,7 +46,6 @@ export const updateOrderStatus = async (id, status) => {
     return mapOrder(data.data);
 };
 
-// TEMPORARY: useAdminData still calls this for the dashboard (removed on Day 4)
 export const getAllOrders = async () => {
     const { orders } = await getAdminOrders({ limit: 100 });
     return orders;
@@ -59,7 +56,7 @@ export const createRazorpayOrder = async ({ shippingAddress }) => {
         shippingAddress,
         paymentMethod: "upi",
     });
-    return data.data; // { order, razorpay }
+    return data.data;
 };
 
 export const verifyRazorpayPayment = async (payload) => {
