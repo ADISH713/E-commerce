@@ -1,9 +1,23 @@
 import {
     handleAssistantMessage
 } from "../services/assistantService.js";
+
 import {
     sendWhatsAppMessage
 } from "../services/whatsappService.js";
+
+const processedMessages = new Set();
+const processingMessages = new Set();
+
+const rememberMessage = (messageId) => {
+    processedMessages.add(messageId);
+
+    const timer = setTimeout(() => {
+        processedMessages.delete(messageId);
+    }, 24 * 60 * 60 * 1000);
+
+    timer.unref();
+};
 
 export const verifyWebhook = (req, res) => {
     const mode = req.query["hub.mode"];
@@ -15,7 +29,8 @@ export const verifyWebhook = (req, res) => {
     if (
         verifyToken &&
         mode === "subscribe" &&
-        token === verifyToken
+        token === verifyToken &&
+        typeof challenge === "string"
     ) {
         return res.status(200).send(challenge);
     }
@@ -23,10 +38,23 @@ export const verifyWebhook = (req, res) => {
     return res.sendStatus(403);
 };
 
+
 export const receiveMessage = async (req, res, next) => {
     try {
+        if (process.env.WHATSAPP_ENABLED !== "true") {
+            return res.sendStatus(200);
+        }
+
         for (const entry of req.body?.entry || []) {
             for (const change of entry.changes || []) {
+
+                if (
+                    change.value?.metadata?.phone_number_id !==
+                    process.env.WHATSAPP_PHONE_NUMBER_ID
+                ) {
+                    continue;
+                }
+
                 const messages = change.value?.messages || [];
 
                 for (const message of messages) {
@@ -45,10 +73,32 @@ export const receiveMessage = async (req, res, next) => {
 
                     const text = message.text?.body;
 
-                    const reply = await handleAssistantMessage(text);
+                    if (typeof text !== "string" || !text.trim()) {
+                        continue;
+                    }
 
-                    // Temporary testing only
-                    console.log("Assistant reply:", reply);
+                    const messageId = message.id;
+
+                    if (
+                        !messageId ||
+                        processedMessages.has(messageId) ||
+                        processingMessages.has(messageId)
+                    ) {
+                        continue;
+                    }
+
+                    processingMessages.add(messageId);
+
+                    try {
+                        const reply = await handleAssistantMessage(text);
+
+                        await sendWhatsAppMessage(sender, reply);
+
+                        rememberMessage(messageId);
+
+                    } finally {
+                        processingMessages.delete(messageId);
+                    }
                 }
             }
         }

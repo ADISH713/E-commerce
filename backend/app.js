@@ -30,8 +30,14 @@ app.use(helmet())
 
 app.use(express.json({
     limit: "10kb",
+
     verify: (req, res, buf) => {
-        if (req.originalUrl.split("?")[0] === "/api/whatsapp/webhook") {
+        const path = req.originalUrl
+            .split("?")[0]
+            .replace(/\/+$/, "")
+            .toLowerCase();
+
+        if (path === "/api/whatsapp/webhook") {
             req.rawBody = buf;
         }
     }

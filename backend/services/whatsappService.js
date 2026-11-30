@@ -12,6 +12,8 @@ export const sendWhatsAppMessage = async (to, message) => {
     const response = await fetch(url, {
         method: "POST",
 
+        signal: AbortSignal.timeout(15000),
+
         headers: {
             "Authorization": `Bearer ${accessToken}`,
             "Content-Type": "application/json"
@@ -19,10 +21,12 @@ export const sendWhatsAppMessage = async (to, message) => {
 
         body: JSON.stringify({
             messaging_product: "whatsapp",
+            recipient_type: "individual",
             to,
             type: "text",
             text: {
-                body: message
+                preview_url: false,
+                body: message.slice(0, 4000)
             }
         })
     });
@@ -30,9 +34,12 @@ export const sendWhatsAppMessage = async (to, message) => {
     const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(
-            data.error?.message || "Failed to send WhatsApp message"
-        );
+        console.error("WhatsApp API failed:", {
+            status: response.status,
+            code: data.error?.code
+        });
+
+        throw new Error("Failed to send WhatsApp message");
     }
 
     return data;
